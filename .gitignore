@@ -4,3 +4,5 @@ __pycache__/
 .env.*
 private/
 *.log
+.local/
+skills.local.json

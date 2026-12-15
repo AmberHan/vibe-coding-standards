@@ -4,6 +4,11 @@
 
 ## 2026-12-16
 
+### 本地更新 · Local updates
+
+- [本地更新](docs/update.md)支持规范库快进、Skill 同步、指定目录和个人清单。使用 `--expect` 可在版本或内容偏离预览时停止。[共享清单](skills.sources.json)默认留空，手动工作流在临时环境试装。
+- The [updater](docs/update.md) supports fast-forward updates, skill sync, custom destinations and personal sources. Pass `--expect` to stop on preview drift. Manual workflow runs test the shared list, which starts empty.
+
 ### 验证与评审 · Verification and review
 
 - [验证模板](templates/verify.sh)从 Node.js 的 scripts 字段识别命令，支持两种类型检查名称和两种 Bun 锁文件。可在[采用指南](docs/README.md)中查看如何用 `VERIFY_NODE_REQUIRED` 拦下缺失的必需项。

@@ -1,6 +1,6 @@
 # 怎样在项目里采用这套规范？ · Adoption guide
 
-[中文首页](../README.zh-CN.md) · [English home](../README.md) · [示例 / Example](../examples/first-change.md) · [贡献 / Contribute](../CONTRIBUTING.md)
+[中文首页](../README.zh-CN.md) · [English home](../README.md) · [示例 / Example](../examples/first-change.md) · [本地更新 / Local updates](update.md) · [贡献 / Contribute](../CONTRIBUTING.md)
 
 从下一次改动开始。选一个能单独回退的小任务，在自己的 Issue 或 PR 里填下面四项。阅读和使用模板无需安装，也无需下载其他仓库。
 
