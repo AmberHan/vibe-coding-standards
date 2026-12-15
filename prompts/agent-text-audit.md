@@ -1,4 +1,6 @@
-# 07 Agent 文本审计
+# Agent 文本审计
+
+[提示词索引 / Prompt index](README.md) · [评估方法 / Evaluation](../docs/skill-evaluation.md)
 
 > 思路来源：Lauren Tan（@poteto）2026-12-03 在 X 分享的审计提示词。此处为中文改编版。
 

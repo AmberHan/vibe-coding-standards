@@ -1,38 +1,123 @@
 # Vibe Coding Standards
 
-**English** · [简体中文](README.zh-CN.md) · [Adoption guide](docs/README.md) · [Project handoff](guides/project-takeover/README.en.md) · [Worked example](examples/first-change.md) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · [Adoption guide](docs/README.md) · [Local updates](docs/update.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
 
-**Your AI assistant made the change. How do you know the old behavior still works?**
+## 1. Project overview
 
-Write down what must stay the same, replay the same inputs and review the result before merging. These checklists, prompts and templates cover project maintenance from the first handoff to rollback. Use them with any coding assistant or on paper.
+**Vibe Coding Standards is a software engineering library for AI-assisted development.** It helps developers and teams take over unfamiliar projects, limit the scope of a change, coordinate coding assistants and verify that existing behavior still works before merging.
 
-## Try one small change
+| Question | Evidence to keep |
+| --- | --- |
+| Where do I start with a legacy system? | An architecture map, a baseline you ran and open questions |
+| Did the change preserve existing behavior? | A promise to preserve, before-and-after results on identical inputs and a counterexample |
+| Who can edit which files in parallel? | Task IDs, ownership, dependencies, reviewers and budgets |
+| Are passing tests enough to merge? | Results for each acceptance criterion, skipped checks, human review and a rollback plan |
+| How can we avoid repeating a mistake? | An incident review, a regression test and evidence that a rule or skill helps |
+
+Reading and copying templates requires no installation. Automation uses Python, Bash, Git and GitHub Actions. Each consuming project maintains its build commands, business tests and release process.
+
+## 2. Structure and workflow
 
 ```text
-Add a “Show open tasks only” switch. Leave it off by default.
-Preserve sort order and saved data. Leave exports alone.
-Given tasks 11, 12, 13 in that order, with only 12 complete:
-turning the switch on shows 11, 13. Turning it off restores 11, 12, 13.
-Show an empty state when all tasks are complete.
-First identify affected files, existing tests and risks. After the change,
-report what actually ran, what remains untested and how to roll back.
+vibe-coding-standards/
+├── docs/                     Engineering practices, adoption and evaluation
+├── guides/project-takeover/  Handoff steps, prompts and reports
+├── templates/                Maps, task briefs, reviews and verify.sh
+├── skills/                   Reusable maintenance workflow
+├── prompts/                  Review prompts and index
+├── examples/                 Fictional change reviews
+├── tools/                    Documentation checks and local updates
+├── tests/                    Library regression tests
+├── .github/                  CI and contribution review
+└── skills.sources.json       Shared external skill sources
 ```
 
-[Review a worked example](examples/first-change.md) where a passing count check hides a sorting error.
+```mermaid
+flowchart LR
+    A[Handoff] --> B[Baseline and architecture map]
+    B --> C[Specify work and owners]
+    C --> D[Implement and verify]
+    D --> E{Human review}
+    E -->|Revise| D
+    E -->|Accept| F[Merge and release]
+    F --> G[Review and add regression tests]
+    G --> C
+```
 
-## Choose your starting point
+### 01. Engineering practices
 
-| Task | Read | Copy |
+The [seven-step workflow](docs/engineering.en.md) covers specifications, versioned context, small tasks, isolated work with budgets, tests, commit review and outcome metrics. The detailed Chinese guides cover [file ownership and handoffs](docs/multi-agent-operations.md) and [releases, incidents and technical debt](docs/maintenance-standards.md).
+
+### 02. Project handoff
+
+Use the [handoff guide](guides/project-takeover/README.en.md) to run a build and a core journey on day one, make a reversible change in week one and document monitoring, releases and incident response in month one. Record known failures and the 30/60/90-day plan in the [handoff report](guides/project-takeover/templates/takeover-report.en.md).
+
+### 03. Development templates
+
+Map the [architecture](templates/en/architecture-map.md). Ask [three questions](templates/change-review.md) about present behavior, design history and affected callers. Grade evidence as A for observation or explicit documentation, B for inference from several clues and C for an unverified assumption. Carry these findings into the [task specification](templates/en/task-spec.md) and [merge checklist](templates/en/merge-gate.md).
+
+### 04. Verification
+
+The [Bash template](templates/verify.sh) selects basic checks from project files. Review and adapt it before running commands in a trusted project.
+
+| Stack | Detection | Available checks |
 | --- | --- | --- |
-| Take over a project | [Adoption guide](docs/README.md) · [Project handoff](guides/project-takeover/README.en.md) | [Handoff report](guides/project-takeover/templates/takeover-report.en.md) · [Architecture map](templates/en/architecture-map.md) |
-| Plan a change | [Engineering guide](docs/engineering.en.md) | [Task specification](templates/en/task-spec.md) · [Change review](templates/change-review.md) |
-| Agree on team practices | [Maintenance skill](skills/project-takeover-maintenance/SKILL.md) | [Project rules](templates/en/global-agent-rules.md) |
-| Decide whether to merge | [Verification guide](templates/verify-skill.md) | [Merge checklist](templates/en/merge-gate.md) |
+| Python | pyproject.toml or requirements.txt | Ruff, pytest |
+| Node.js | scripts in package.json | lint, typecheck or type-check, test |
+| Go | go.mod | go vet, go test |
+| Rust | Cargo.toml | cargo test |
 
-Read and adapt the [Bash template](templates/verify.sh) before using it in a trusted project. It runs project checks and fails if none ran.
+The template fails when no checks run. Node.js projects can set `VERIFY_NODE_REQUIRED="typecheck test"` to require both checks. Otherwise missing categories may appear as SKIP. Compare coverage with the specification. [Configuration example](docs/README.md) · [User journey template](templates/verify-skill.md)
 
-## Bring it to your team
+### 05. Maintenance skill
 
-Follow the [adoption guide](docs/README.md) to define acceptance criteria for one change and put your actual checks into the review checklist. Keep project-specific commands, tests and releases in the project that runs them.
+The [bundled skill](skills/project-takeover-maintenance/SKILL.md) connects baseline measurements, risk assessment, regression checks and a handoff report. Use the [evaluation guide](docs/skill-evaluation.md) to compare missed defects, false alarms and review time with and without the skill.
 
-[Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Discuss a standard](https://github.com/AmberHan/vibe-coding-standards/issues)
+### 06. Prompts
+
+The [prompt index](prompts/README.md) includes a read-only survey, a health check and an improvement plan. Two standalone prompts in Chinese help [trim redundant instructions](prompts/agent-text-audit.md) and [review delivery notes](prompts/pre-merge-review.md).
+
+### 07. Worked review
+
+Add a “Show open tasks only” switch. Only 12 is complete. Each candidate must preserve the order chosen by the user.
+
+| Input order | Filtered result | Decision |
+| --- | --- | --- |
+| 11, 12, 13 | 11, 13 | Accept |
+| 11, 12, 13 | 13, 11 | Reject. The count is correct but the order changed. |
+| 13, 12, 11 | 13, 11 | Accept. The user chose descending order. |
+
+The [full exercise](examples/first-change.md) also covers switching the filter off, the empty state, saved data and exports. If the order changes, revert the view change and replay the original input.
+
+### 08. Library checks
+
+The [documentation checker](tools/check_docs.py) checks required files, local references, simple heading anchors and paired templates. Regression tests cover [documentation](tests/test_docs.py), [check selection](tests/test_verify.py) and [updates](tests/test_update.py). Reviewers still check example conclusions and translation accuracy.
+
+### 09. CI and contributions
+
+[GitHub Actions](.github/workflows/check.yml) runs offline checks on pushes and pull requests. Manual runs also try installing the shared list on a temporary runner. The [PR template](.github/PULL_REQUEST_TEMPLATE.md) calls for positive and negative cases, skipped checks and rollback steps.
+
+### 10. Library and skill updates
+
+Run these commands from a clone with Git and Python 3.10+. Replace the placeholder with the first command’s preview ID. The second command stops if versions or proposed contents have changed.
+
+```sh
+python tools/update.py
+python tools/update.py --apply --expect "<Preview ID>"
+```
+
+Full updates require a clean local main branch that can fast-forward. Add `--skills-only` to both commands to sync skills independently. Use `--dest` to override `.local/skills/`. The [shared list](skills.sources.json) starts empty. Keep personal additions in `skills.local.json`. [Update and recovery guide](docs/update.md)
+
+## 3. Current limits and next steps
+
+| Current limit | Next experiment |
+| --- | --- |
+| Teams manually enforce file ownership and budgets | Distinguish conflicting writes from shared read-only dependencies |
+| The main exercise covers list filtering | Add legacy refactoring, API compatibility and release recovery cases |
+| The script covers selected stacks and check categories | Compare required checks on Windows and Linux and document project adaptations |
+| Preview IDs detect drift but cannot restore an earlier combination | Reproduce an installation on another machine using commit IDs and file hashes |
+| Evaluation guidance has limited long-term team data | Track first-pass results, review time, rework and escaped defects |
+
+**First use**　Start with the [four-field issue](docs/README.md). Teams can pilot the workflow in one module. For legacy systems, record current behavior before scheduling a refactor.
+
+[Contribute](CONTRIBUTING.md) · [Choose an extension](docs/engineering.en.md#choose-an-extension) · [Report an issue](https://github.com/AmberHan/vibe-coding-standards/issues)

@@ -4,6 +4,12 @@
 
 ## 2026-12-16
 
+### 项目导览 · Project overview
+
+- 中英文首页新增模块地图、协作流程和演进方向。[筛选案例](examples/first-change.md)增加降序输入，检查评审能否保留用户顺序。
+- 新增[提示词索引](prompts/README.md)。接手步骤保留 01–03。原 07-agent-text-audit.md 和 08-security-audit.md 分别迁至[规则审查](prompts/agent-text-audit.md)和[合并前复核](prompts/pre-merge-review.md)。
+- Both homepages now describe the modules, workflow and next steps. The review exercise includes descending input. Update references to prompts 07 and 08 using the [prompt index](prompts/README.md). Handoff steps 01–03 keep their paths.
+
 ### 本地更新 · Local updates
 
 - [本地更新](docs/update.md)支持规范库快进、Skill 同步、指定目录和个人清单。使用 `--expect` 可在版本或内容偏离预览时停止。[共享清单](skills.sources.json)默认留空，手动工作流在临时环境试装。

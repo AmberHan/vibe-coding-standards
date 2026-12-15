@@ -19,6 +19,12 @@ The list starts in user-defined order 11, 12, 13. Only 12 is complete. Filter th
 | 关闭 / Off | 11, 12, 13 | 11, 12, 13 | 通过 / Pass |
 | 全部完成时开启 / All done, on | 空状态 / Empty | 未测 / Untested | 待验证 / Open |
 
+## 换一组输入 · Try a different input
+
+把原始顺序改为 13、12、11，仍然只有 12 已完成。此时开启筛选应显示 13、11。如果测试只接受升序，就会错误拒绝这次正确结果。
+
+Change the input order to 13, 12, 11 and keep only 12 complete. Filtering should now return 13, 11. A test that always expects ascending order would reject this valid result.
+
 ## 评审意见 · Review
 
 **暂缓合并。** 数量断言会漏掉排序变化。要求测试比较有序编号，补上全完成场景，并检查保存的数据与导出行为。若上线后发现顺序变化，回退该独立提交，用同一组编号复测。

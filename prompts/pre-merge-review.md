@@ -1,4 +1,6 @@
-# 08 合并前的材料复核
+# 合并前的材料复核
+
+[提示词索引 / Prompt index](README.md) · [合并清单](../templates/merge-gate.md) · [Merge checklist](../templates/en/merge-gate.md)
 
 用以下问题复核已经准备好的交付说明。只处理已授权且脱敏的材料。
 
