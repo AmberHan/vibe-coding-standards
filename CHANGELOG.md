@@ -4,7 +4,7 @@
 
 ## 2026-12-15
 
-- 从 Software Analysis Lab 迁入项目接手指南、维护 Skill、协作规范与评审模板。旧的接手目录改为 [guides/project-takeover](guides/project-takeover/README.md)，保留提示词编号。分析工具和报告继续由原仓库维护。
-- 增加[筛选功能评审示例](examples/first-change.md)和[项目采用指南](docs/README.md)。维护者可以独立检查文档和脚本语法。
+- 发布[项目接手指南](guides/project-takeover/README.md)、[维护 Skill](skills/project-takeover-maintenance/SKILL.md)、团队协作规范与评审模板。
+- 增加[筛选功能评审示例](examples/first-change.md)和[项目采用指南](docs/README.md)，提供文档与脚本语法检查。
 
-The handoff guide, maintenance skill, team practices and review templates moved from Software Analysis Lab. The [guide](guides/project-takeover/README.en.md) has a new path. Prompt numbers are unchanged. The [filter review](examples/first-change.md) and [adoption guide](docs/README.md) work independently of the analysis tools.
+Published the [handoff guide](guides/project-takeover/README.en.md), [maintenance skill](skills/project-takeover-maintenance/SKILL.md), team practices and review templates. Added a [worked review](examples/first-change.md), an [adoption guide](docs/README.md) and checks for documentation and shell syntax.

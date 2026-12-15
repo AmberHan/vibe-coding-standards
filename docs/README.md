@@ -37,8 +37,8 @@ Keep lasting conventions in your existing contributor guide or [project rules](.
 
 Record the source revision and local adaptations. Review later changes against the original example before adopting them. If a rule causes an incorrect decision, restore the previous rule and replay the case.
 
-## 迁移与反馈 · Migration and feedback
+## 反馈与改进 · Feedback
 
-这些规范从 [Software Analysis Lab](https://github.com/AmberHan/software-analysis-lab) 迁入。原 `playbooks/project-takeover/` 现为 [guides/project-takeover/](../guides/project-takeover/README.md)。提示词 07、08 沿用原编号，使用时无需前置步骤。通用指南和模板问题请在[本仓反馈](https://github.com/AmberHan/vibe-coding-standards/issues)。
+如果一条规则漏掉了实际问题，或把合理改动判成错误，请在[本仓提交反馈](https://github.com/AmberHan/vibe-coding-standards/issues)。附上模板路径和一个虚构示例，说明你期望的结果和实际结果。[贡献指南](../CONTRIBUTING.md)列出了提交前的检查步骤。
 
-The standards moved here from Software Analysis Lab. The handoff guide now lives under [guides/project-takeover](../guides/project-takeover/README.en.md). Prompts 07 and 08 keep their original numbers and can be used independently. Report analysis, CLI or report issues in [Software Analysis Lab](https://github.com/AmberHan/software-analysis-lab/issues).
+If a rule misses a problem or rejects a valid change, [open an issue](https://github.com/AmberHan/vibe-coding-standards/issues). Include the template path and a fictional example showing expected and actual results. See [Contributing](../CONTRIBUTING.md) for local checks.

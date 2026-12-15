@@ -6,8 +6,6 @@
 
 Write down what must stay the same, replay the same inputs and review the result before merging. These checklists, prompts and templates cover project maintenance from the first handoff to rollback. Use them with any coding assistant or on paper.
 
-> The handoff guides, team practices and maintenance templates moved here from [Software Analysis Lab](https://github.com/AmberHan/software-analysis-lab). They are maintained independently. [Find the moved files](docs/README.md#迁移与反馈--migration-and-feedback).
-
 ## Try one small change
 
 ```text
