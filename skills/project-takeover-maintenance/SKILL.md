@@ -14,7 +14,7 @@ Respond in the user's language. Start with a read-only review. Cite files, commi
 3. Choose a reversible first change. Establish a regression or characterization test before modifying a fragile area. Keep refactoring separate from behavior changes.
 4. Measure one improvement at a time against a baseline. Deliver a handoff report with verification commands, recovery steps, a 30/60/90-day plan and open questions.
 
-For an optional [offline handoff](https://github.com/AmberHan/software-analysis-lab/blob/c1cf754fbd79ed750b2491454797e7455ae01344/docs/cli.md#offline-handoffs) with salab, review paths and evidence for private details, export with `report --bundle` and run `verify` on the received copy. Record the result separately from project test results.
+Use the [handoff report](../../guides/project-takeover/templates/takeover-report.en.md) to record what ran, what remains unknown and how to reproduce each check. Review all paths and evidence for private details before sharing.
 
 ## 原则
 
@@ -48,4 +48,4 @@ For an optional [offline handoff](https://github.com/AmberHan/software-analysis-
 
 接手报告包含：基线、项目地图、热点与风险、验证方式、30/60/90 天计划、待确认问题。未知项不填猜测，写清向谁确认或如何验证。
 
-使用 salab 做[离线交接](https://github.com/AmberHan/software-analysis-lab/blob/c1cf754fbd79ed750b2491454797e7455ae01344/docs/cli.zh-CN.md#离线交接)时，检查路径和证据是否已脱敏，用 `report --bundle` 导出，在接收端运行 `verify`。文件校验结果与项目测试结果分开记录。
+用[交接报告](../../guides/project-takeover/templates/takeover-report.md)记录实测结果、未知项和复现步骤。分享前逐项检查路径和证据是否已脱敏。

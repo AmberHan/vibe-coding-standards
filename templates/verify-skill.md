@@ -1,6 +1,6 @@
 # 项目验证 Skill 模板 · Project verification skill
 
-[试用示例 / Worked example](https://github.com/AmberHan/software-analysis-lab/blob/c1cf754fbd79ed750b2491454797e7455ae01344/examples/verify-salab/SKILL.md) · [提案来源 / Research](https://github.com/AmberHan/software-analysis-lab/blob/c1cf754fbd79ed750b2491454797e7455ae01344/docs/research-dstack-2026-12-14.md)
+[评审示例 / Worked example](../examples/first-change.md) · [采用指南 / Adoption guide](../docs/README.md) · [提案来源 / Research](https://github.com/AmberHan/software-analysis-lab/blob/c1cf754fbd79ed750b2491454797e7455ae01344/docs/research-dstack-2026-12-14.md)
 
 将下面的骨架复制到候选目录 `verify-项目名/SKILL.md`。替换占位符，先在干净环境自行运行，通过后再考虑正式启用。现有的[单次检查脚本模板](verify.sh)可以作为其中一步。
 

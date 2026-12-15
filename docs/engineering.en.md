@@ -1,6 +1,6 @@
 # Maintaining a project with an AI assistant
 
-[Library](../README.md) · [Handoff guide](../guides/project-takeover/README.en.md) · [Example change](https://github.com/AmberHan/software-analysis-lab/blob/c1cf754fbd79ed750b2491454797e7455ae01344/examples/upstream/README.md)
+[Library](../README.md) · [Handoff guide](../guides/project-takeover/README.en.md) · [Example change](../examples/first-change.md)
 
 This is the English field guide to the team workflows in the library. Use the linked Chinese originals for the full discussion and source notes.
 
@@ -24,13 +24,13 @@ Use a quick loop during development and a full test pass before release. Adapt t
 
 For behavior changes, include the expected observation, a rollback trigger and recovery steps. Separate refactors from changes in behavior. When replacing a component, replay the baseline and record every skipped case and accepted difference. Prioritize work by expected user benefit, operational risk and the ongoing cost of maintenance.
 
-After an incident, restore service first. Document the timeline, the cause and why the problem escaped detection. Add a regression test or alert for the specific failure. The [notification case](https://github.com/AmberHan/software-analysis-lab/blob/c1cf754fbd79ed750b2491454797e7455ae01344/examples/upstream/README.md) illustrates the difference between a process exiting successfully and a user receiving the expected result.
+After an incident, restore service first. Document the timeline, the cause and why the problem escaped detection. Add a regression test or alert for the specific failure. For example, the [filter exercise](../examples/first-change.md) shows why a test should compare the ordered IDs as well as the count.
 
 ## Choose an extension
 
 Keep ordinary findings out of the repository. Keep actionable decisions in a project log. Adopt only when a reproducible gain addresses a specific gap, independent user feedback supports the change, and the benefit justifies the ongoing cost. Stars and author claims alone are insufficient. If evidence is missing, state what would justify another review. Prefer improving an existing tool to installing an overlapping bundle.
 
-[扩展选型](extension-selection.md) · [Skill 评估](https://github.com/AmberHan/software-analysis-lab/blob/c1cf754fbd79ed750b2491454797e7455ae01344/docs/skill-evaluation.md)
+[扩展选型](extension-selection.md)
 
 | Need | Starting point | Check before adopting |
 | --- | --- | --- |

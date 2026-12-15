@@ -1,10 +1,12 @@
 # Vibe Coding Standards
 
-**English** · [简体中文](README.zh-CN.md) · [First week](guides/project-takeover/README.en.md) · [Worked example](examples/first-change.md) · [MIT](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · [Adoption guide](docs/README.md) · [Project handoff](guides/project-takeover/README.en.md) · [Worked example](examples/first-change.md) · [MIT](LICENSE)
 
 **Your AI assistant made the change. How do you know the old behavior still works?**
 
 Write down what must stay the same, replay the same inputs and review the result before merging. These checklists, prompts and templates cover project maintenance from the first handoff to rollback. Use them with any coding assistant or on paper.
+
+> The handoff guides, team practices and maintenance templates moved here from [Software Analysis Lab](https://github.com/AmberHan/software-analysis-lab). They are maintained independently. [Find the moved files](docs/README.md#迁移与反馈--migration-and-feedback).
 
 ## Try one small change
 
@@ -24,11 +26,15 @@ report what actually ran, what remains untested and how to roll back.
 
 | Task | Read | Copy |
 | --- | --- | --- |
-| Take over a project | [First week](guides/project-takeover/README.en.md) | [Handoff report](guides/project-takeover/templates/takeover-report.en.md) · [Architecture map](templates/en/architecture-map.md) |
+| Take over a project | [Adoption guide](docs/README.md) · [Project handoff](guides/project-takeover/README.en.md) | [Handoff report](guides/project-takeover/templates/takeover-report.en.md) · [Architecture map](templates/en/architecture-map.md) |
 | Plan a change | [Engineering guide](docs/engineering.en.md) | [Task specification](templates/en/task-spec.md) · [Change review](templates/change-review.md) |
 | Agree on team practices | [Maintenance skill](skills/project-takeover-maintenance/SKILL.md) | [Project rules](templates/en/global-agent-rules.md) |
 | Decide whether to merge | [Verification guide](templates/verify-skill.md) | [Merge checklist](templates/en/merge-gate.md) |
 
 Read and adapt the [Bash template](templates/verify.sh) before using it in a trusted project. It runs project checks and fails if none ran.
 
-See [Contributing](CONTRIBUTING.md) for local checks. For product comparisons, code analysis and product decisions, visit [Software Analysis Lab](https://github.com/AmberHan/software-analysis-lab).
+## Bring it to your team
+
+Follow the [adoption guide](docs/README.md) to define acceptance criteria for one change and put your actual checks into the review checklist. Keep project-specific commands, tests and releases in the project that runs them.
+
+[Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Discuss a standard](https://github.com/AmberHan/vibe-coding-standards/issues)
