@@ -11,3 +11,4 @@ jobs:
           persist-credentials: false
       - run: python3 tools/check_docs.py
       - run: bash -n templates/verify.sh
+      - run: python3 -m unittest discover -s tests -v

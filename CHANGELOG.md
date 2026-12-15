@@ -2,6 +2,15 @@
 
 [中文首页](README.zh-CN.md) · [English home](README.md) · [采用指南 / Adoption guide](docs/README.md)
 
+## 2026-12-16
+
+### 验证与评审 · Verification and review
+
+- [验证模板](templates/verify.sh)从 Node.js 的 scripts 字段识别命令，支持两种类型检查名称和两种 Bun 锁文件。可在[采用指南](docs/README.md)中查看如何用 `VERIFY_NODE_REQUIRED` 拦下缺失的必需项。
+- 统一中英文任务规格和合并条件，补齐 [Skill 评估指南](docs/skill-evaluation.md)。文档检查增加行内路径和简单标题锚点，CI 增加离线回归测试。
+
+The [Bash template](templates/verify.sh) reads Node.js scripts, recognizes both type check names and both Bun lockfiles, and supports [required checks](docs/README.md). The bilingual review criteria now match. Added a [skill evaluation guide](docs/skill-evaluation.md), inline path and heading checks, and offline CI tests.
+
 ## 2026-12-15
 
 - 发布[项目接手指南](guides/project-takeover/README.md)、[维护 Skill](skills/project-takeover-maintenance/SKILL.md)、团队协作规范与评审模板。

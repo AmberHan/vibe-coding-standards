@@ -20,16 +20,17 @@ In the [filter exercise](examples/first-change.md), explain why the previous rul
 
 ## 本地检查 · Local checks
 
-在根目录运行以下离线检查。需要 Python 3.10+ 和 Bash。脚本只做语法检查。
+在根目录运行以下离线检查。需要 Git、Python 3.10+、Bash 和 Node.js。更新测试使用临时 Git 仓库。Windows 可在 PowerShell 7 中将 Git 的 `bin` 目录加入当前会话的 PATH，确保能找到 Git Bash。
 
-Run the following checks from the root with Python 3.10+ and Bash. The second command checks syntax only.
+Run these offline checks from the root with Git, Python 3.10+, Bash and Node.js. Update tests use temporary Git repositories. On Windows, make Git Bash available on the current PowerShell 7 session’s PATH.
 
 ```sh
 python tools/check_docs.py
 bash -n templates/verify.sh
+python -m unittest discover -s tests -v
 git diff --cached --check
 ```
 
-[自动检查](.github/workflows/check.yml)只检查文档路径、必备文件和脚本语法。请人工核对示例结论、外部链接和锚点。在 [PR](.github/PULL_REQUEST_TEMPLATE.md) 里记录实际结果、未测项和回退步骤。外部贡献者保留自己的 Git 署名。
+[自动检查](.github/workflows/check.yml)检查必备文件、本地链接、常用目录下的行内文件路径、简单标题锚点和脚本语法，并运行回归测试。测试用临时项目和模拟命令验证脚本调度。请人工核对示例结论、外部链接和复杂标题。在 [PR](.github/PULL_REQUEST_TEMPLATE.md) 里记录实际结果、未测项和回退步骤。外部贡献者保留自己的 Git 署名。
 
-[CI](.github/workflows/check.yml) covers local document paths, required files and shell syntax. Review examples, external links and anchors manually. Record actual results, gaps and rollback in the [PR](.github/PULL_REQUEST_TEMPLATE.md). External contributors use their own Git identities.
+[CI](.github/workflows/check.yml) checks required files, local links, inline paths under common repository directories, simple heading anchors and shell syntax. Regression tests use temporary projects and mock commands to check which tasks run. Review examples, external links and complex headings manually. Record actual results, gaps and rollback in the [PR](.github/PULL_REQUEST_TEMPLATE.md). External contributors use their own Git identities.

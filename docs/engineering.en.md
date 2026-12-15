@@ -30,7 +30,7 @@ After an incident, restore service first. Document the timeline, the cause and w
 
 Keep ordinary findings out of the repository. Keep actionable decisions in a project log. Adopt only when a reproducible gain addresses a specific gap, independent user feedback supports the change, and the benefit justifies the ongoing cost. Stars and author claims alone are insufficient. If evidence is missing, state what would justify another review. Prefer improving an existing tool to installing an overlapping bundle.
 
-[扩展选型](extension-selection.md)
+[扩展选型](extension-selection.md) · [Evaluate a skill](skill-evaluation.md)
 
 | Need | Starting point | Check before adopting |
 | --- | --- | --- |

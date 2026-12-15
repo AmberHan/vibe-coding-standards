@@ -4,21 +4,76 @@
 set -u
 fail=0
 ran=0
-run() { ran=1; echo "→ $*"; "$@" || fail=1; }
+run() {
+  ran=1
+  echo "RUN $*"
+  if "$@"; then
+    echo "PASS $*"
+  else
+    echo "FAIL $*" >&2
+    fail=1
+  fi
+}
 
 # Python
 if [ -f pyproject.toml ] || [ -f requirements.txt ]; then
   py=""
   [ -f uv.lock ] && py="uv run"
-  if grep -qs 'ruff' pyproject.toml && { [ -n "$py" ] || command -v ruff >/dev/null; }; then run $py ruff check .; fi
+  if grep -qs 'ruff' pyproject.toml; then
+    if [ -n "$py" ] || command -v ruff >/dev/null; then
+      run $py ruff check .
+    else
+      echo "SKIP ruff (not installed)" >&2
+    fi
+  fi
   if [ -d tests ] || [ -d test ]; then run $py pytest -q -x; fi
 fi
 
 # Node
+# Optional project policy, e.g. VERIFY_NODE_REQUIRED="typecheck test".
+if [ -n "${VERIFY_NODE_REQUIRED:-}" ] && [ ! -f package.json ]; then
+  echo "FAIL required Node checks need package.json" >&2
+  fail=1
+fi
 if [ -f package.json ]; then
-  if [ -f pnpm-lock.yaml ]; then pm="pnpm"; elif [ -f yarn.lock ]; then pm="yarn"; elif [ -f bun.lockb ]; then pm="bun"; else pm="npm"; fi
-  grep -qs '"lint"' package.json && run $pm run lint
-  grep -qs '"test"' package.json && run $pm test
+  pm=npm
+  if [ -f pnpm-lock.yaml ]; then pm=pnpm
+  elif [ -f yarn.lock ]; then pm=yarn
+  elif [ -f bun.lock ] || [ -f bun.lockb ]; then pm=bun
+  fi
+
+  # Read names only. The package manager runs the configured commands.
+  runtime=node
+  if [ "$pm" = bun ] && ! command -v node >/dev/null; then runtime=bun; fi
+  if checks=$("$runtime" -e '
+    const pkg = JSON.parse(require("fs").readFileSync("package.json", "utf8"));
+    const isMap = value => value && typeof value === "object" && !Array.isArray(value);
+    if (!isMap(pkg)) throw Error("Invalid package.json");
+    const { scripts = {} } = pkg;
+    if (!isMap(scripts)) throw Error("Invalid scripts field");
+    const names = ["lint", "typecheck", "type-check", "test"];
+    const selected = names.filter(name => name in scripts);
+    const categories = ["lint", "typecheck", "test"];
+    const required = (process.env.VERIFY_NODE_REQUIRED || "").split(/\s+/).filter(Boolean);
+    for (const name of required) {
+      if (!categories.includes(name)) throw Error("Unknown required check: " + name);
+    }
+    for (const name of categories) {
+      if (selected.includes(name) || (name === "typecheck" && selected.includes("type-check"))) continue;
+      if (required.includes(name)) throw Error("Missing required check: " + name);
+      console.error("SKIP " + name + " (not configured)");
+    }
+    for (const name of selected) {
+      if (typeof scripts[name] !== "string" || !scripts[name].trim())
+        throw Error("Invalid script: " + name);
+    }
+    process.stdout.write(selected.join(" "));
+  '); then
+    for check in $checks; do run "$pm" run "$check"; done
+  else
+    echo "FAIL reading package.json scripts" >&2
+    fail=1
+  fi
 fi
 
 # Go / Rust

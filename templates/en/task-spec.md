@@ -17,9 +17,9 @@
 
 ## Acceptance
 
-- [ ] Regression test or acceptance command and expected result
-- [ ] Full project verification
-- [ ] Manual review and rollback procedure
+- [ ] Acceptance command, expected result and a counterexample that should fail
+- [ ] Required project commands for lint, type checks, relevant tests and any other mandatory checks
+- [ ] Manual checks, reviewer, rollback triggers and steps
 
 ## Work plan
 
