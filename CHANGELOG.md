@@ -2,6 +2,13 @@
 
 [中文首页](README.zh-CN.md) · [English home](README.md) · [采用指南 / Adoption guide](docs/README.md)
 
+## 2026-12-17
+
+### 极简实现 · Minimal implementation
+
+- 全局规则模板新增「极简实现」：写新代码前依次查能否不写、项目现有能力、标准库或平台原生功能，都不够才写最小实现，新增依赖或模块须说明查过什么。
+- The global rules template now asks for a reuse check before new code: skip or configure, reuse what the project has, prefer the standard library or platform, then write the smallest implementation.
+
 ## 2026-12-16
 
 ### 项目导览 · Project overview
