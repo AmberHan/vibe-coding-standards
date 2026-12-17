@@ -4,6 +4,11 @@
 
 ## 2026-12-17
 
+### 纠错与验证 · Correction and verification
+
+- 全局规则模板新增「纠错与验证」：同一问题纠正两次还错就清上下文重写提示；验证结果贴命令与最后 20 行输出；停用全大写 IMPORTANT、think hard、手动裁剪上下文等过时技巧。
+- The global rules template now covers correction and verification: clear context and rewrite after two failed corrections, report the command and its last 20 lines, and drop outdated tricks such as all-caps IMPORTANT and "think hard".
+
 ### 极简实现 · Minimal implementation
 
 - 全局规则模板新增「极简实现」：写新代码前依次查能否不写、项目现有能力、标准库或平台原生功能，都不够才写最小实现，新增依赖或模块须说明查过什么。
