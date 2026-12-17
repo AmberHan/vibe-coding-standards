@@ -2,6 +2,12 @@
 
 [中文首页](README.zh-CN.md) · [English home](README.md) · [采用指南 / Adoption guide](docs/README.md)
 
+## 2026-12-18
+
+### 质量门棘轮与废弃迁移
+
+- 维护规范新增质量门棘轮（只许收紧、放松须说明并经批准、无数字时记基线只许变好）与废弃迁移一节（先建新再迁后删旧、expand/contract、废弃公告、僵尸代码清理）。机制借鉴 Addy Osmani agent-skills（MIT）的 constraint-driven-development 与 deprecation-and-migration，改写为本仓规范。
+
 ## 2026-12-17
 
 ### 纠错与验证 · Correction and verification
