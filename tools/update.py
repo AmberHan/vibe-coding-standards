@@ -1,5 +1,6 @@
 """Preview or apply a fast-forward and synchronize managed skill directories."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -68,6 +69,17 @@ def sources(text):
         yield name, item
 
 
+def stage_path(stage, filename):
+    parts = filename.split("/")
+    if any(p.lower() in ("", ".", "..", ".git", MARKER) or "\\" in p or ":" in p
+           or p.endswith((" ", ".")) or (hasattr(os.path, "isreserved") and os.path.isreserved(p))
+           for p in parts):
+        raise ValueError(f"Unsupported skill entry: {filename}")
+    file = stage.joinpath(*parts)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    return file
+
+
 def download(item, checkout, stage):
     url = f"https://github.com/{item['repo']}.git"
     git(checkout.parent, "clone", "--depth=1", "--no-checkout", "--branch", item["ref"],
@@ -75,25 +87,21 @@ def download(item, checkout, stage):
     ref = revision(checkout, "HEAD")
     # Read ordinary blobs only. Do not check out or run upstream project code.
     tree = git(checkout, "ls-tree", "-rz", f"{ref}:{item['path']}")
+    executable = set()
     for entry in tree.split(b"\0"):
         if not entry:
             continue
         info, filename = entry.decode().split("\t", 1)
         mode, kind, oid = info.split()
-        parts = filename.split("/")
-        if kind != "blob" or mode not in ("100644", "100755") or any(
-            p.lower() in ("", ".", "..", ".git", MARKER) or "\\" in p or ":" in p
-            or p.endswith((" ", ".")) or (hasattr(os.path, "isreserved") and os.path.isreserved(p))
-            for p in parts
-        ):
+        if kind != "blob" or mode not in ("100644", "100755"):
             raise ValueError(f"Unsupported skill entry: {filename}")
-        file = stage.joinpath(*parts)
-        file.parent.mkdir(parents=True, exist_ok=True)
+        file = stage_path(stage, filename)
         with file.open("xb") as stream:
             stream.write(git(checkout, "cat-file", "blob", oid))
         if mode == "100755":
             file.chmod(0o755)
-    return ref
+            executable.add(filename)
+    return ref, executable
 
 
 def bundled(stage, read):
@@ -135,6 +143,7 @@ def plan(stage, target, source, version, new):
     if previous.exists() or previous.is_symlink():
         raise ValueError(f"Inspect previous installation before retrying: {previous}")
     before = {}
+    saved = None
     if target.is_symlink() or target.exists():
         if is_link(target) or not target.is_dir():
             raise ValueError(f"Unsafe destination: {target}")
@@ -146,19 +155,20 @@ def plan(stage, target, source, version, new):
                 raise ValueError(f"Source changed or local edits found: {target}")
         elif before != new:
             raise ValueError(f"Unmanaged directory, refusing to overwrite: {target}")
-        if before == new and marker.is_file():
+        if before == new and saved and saved.get("revision") == version:
             print(f"Current {target.name}")
-            return None
+            return (before, saved), False
     record = {"source": source, "revision": version, "files": new}
     (stage / MARKER).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     print(f"Sync {target.name} ({source} @ {version})")
     for path in sorted(before.keys() | new.keys()):
         if before.get(path) != new.get(path):
             print(" ", "+" if path not in before else "-" if path not in new else "~", path)
-    return before
+    return (before, saved), True
 
 
-def install(stage, target, before):
+def install(stage, target, state):
+    before, saved = state
     # Keep both renames on the destination filesystem.
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
@@ -170,7 +180,9 @@ def install(stage, target, before):
         if target.is_symlink() or (target.exists() and is_link(target)):
             raise ValueError(f"Destination changed during update: {target}")
         if target.exists():
-            if not before or fingerprint(target) != before:
+            marker = target / MARKER
+            if (not before or fingerprint(target) != before
+                    or (json.loads(marker.read_bytes()) if marker.is_file() else None) != saved):
                 raise ValueError(f"Destination changed during update: {target}")
             target.rename(previous)
         elif before:
@@ -185,47 +197,103 @@ def install(stage, target, before):
             shutil.rmtree(previous)
 
 
-def update(root, dest, apply=False, skills_only=False, expect=None):
-    old, ref = (None, None) if skills_only else next_revision(root)
+def lock_entry(stage, version, files, executable):
+    # Include exact bytes for offline recovery even after upstream branches move.
+    content = {path: base64.b64encode((stage / path).read_bytes()).decode("ascii")
+               for path in files}
+    # Preserve Git modes even on systems that do not expose executable bits.
+    hashes = {name: digest.removesuffix("+x") + ("+x" if name in executable else "")
+              for name, digest in files.items()}
+    return {"revision": version, "files": hashes, "content": content}
 
-    def read(path):
-        return git(root, "show", f"{ref}:{path}") if ref else (root / path).read_bytes()
 
-    manifest = list(sources(read("skills.sources.json")))
-    local = root / "skills.local.json"
-    if local.is_file():
-        manifest.extend(sources(local.read_bytes()))
+def restore_entry(stage, record):
+    if not isinstance(record, dict) or not isinstance(record.get("revision"), str):
+        raise ValueError("Invalid locked revision")
+    hashes, content = record.get("files"), record.get("content")
+    if not isinstance(hashes, dict) or not isinstance(content, dict) or hashes.keys() != content.keys():
+        raise ValueError("Invalid locked file list")
+    for name, digest in hashes.items():
+        if not isinstance(content[name], str) or not isinstance(digest, str):
+            raise ValueError("Invalid locked file")
+        data = base64.b64decode(content[name], validate=True)
+        if hashlib.sha256(data).hexdigest() != digest.removesuffix("+x"):
+            raise ValueError(f"Lock checksum mismatch: {name}")
+        path = stage_path(stage, name)
+        with path.open("xb") as stream:
+            stream.write(data)
+        if digest.endswith("+x"):
+            path.chmod(0o755)
+    return record["revision"]
+
+
+def update(root, dest, apply=False, skills_only=False, expect=None, save_lock=None, restore_lock=None):
+    locked = None
+    if restore_lock:
+        if save_lock:
+            raise ValueError("Choose either save or restore")
+        locked = json.loads(restore_lock.read_bytes())
+        if (not isinstance(locked, dict) or locked.get("format") != 1
+                or not isinstance(locked.get("skills"), dict)):
+            raise ValueError("Invalid skill lock")
+        manifest = list(sources(json.dumps(locked.get("sources"))))
+        old = ref = None
+    else:
+        old, ref = (None, None) if skills_only else next_revision(root)
+
+        def read(path):
+            return git(root, "show", f"{ref}:{path}") if ref else (root / path).read_bytes()
+
+        manifest = list(sources(read("skills.sources.json")))
+        local = root / "skills.local.json"
+        if local.is_file():
+            manifest.extend(sources(local.read_bytes()))
     entries = {BUILTIN: None}
     for name, item in manifest:
         if name in entries:
             raise ValueError(f"Duplicate skill: {name}")
         entries[name] = item
+    if locked and locked["skills"].keys() != entries.keys():
+        raise ValueError("Lock does not match skill list")
+    if save_lock and (apply or save_lock.resolve().is_relative_to(dest.resolve())):
+        raise ValueError("Save the lock during preview outside the installation directory")
     print("Destination", dest)
     with tempfile.TemporaryDirectory() as temp:
         changes = []
         snapshot = {}
+        records = {}
         for name, item in entries.items():
             stage = Path(temp) / name
             stage.mkdir()
-            if item:
-                version = download(item, Path(temp) / (name + ".git"), stage)
-                source = f"{item['repo']}/{item['path']}"
+            executable = set()
+            source = f"{item['repo']}/{item['path']}" if item else "bundled"
+            if locked:
+                version = restore_entry(stage, locked["skills"][name])
+            elif item:
+                version, executable = download(item, Path(temp) / (name + ".git"), stage)
             else:
                 bundled(stage, read)
-                source, version = "bundled", ref or "local"
+                version = ref or "local"
             target = dest / name
             if target.resolve() == (root / "skills" / name).resolve():
                 raise ValueError("Choose a destination outside the source skills directory.")
             files = fingerprint(stage)
-            snapshot[name] = [source, version, files]
-            before = plan(stage, target, source, version, files)
-            if before is not None:
-                changes.append((stage, target, before))
+            state, changed = plan(stage, target, source, version, files)
+            snapshot[name] = [source, version, files, state]
+            if save_lock:
+                records[name] = lock_entry(stage, version, files, executable)
+            if changed:
+                changes.append((stage, target, state))
         payload = json.dumps([old, ref, str(dest.resolve()), snapshot], sort_keys=True)
         preview = hashlib.sha256(payload.encode()).hexdigest()
         print("Preview ID:", preview)
         if expect is not None and preview != expect:
             raise ValueError("Preview changed. Review the new versions before applying.")
+        if save_lock:
+            archive = {"format": 1, "sources": [item for _, item in manifest], "skills": records}
+            with save_lock.open("x", encoding="utf-8") as stream:
+                json.dump(archive, stream, indent=2, sort_keys=True)
+            print("Saved skill lock:", save_lock)
         if not apply:
             print(f"Preview only. Repeat with --apply --expect {preview}")
             return
@@ -235,8 +303,8 @@ def update(root, dest, apply=False, skills_only=False, expect=None):
                 raise ValueError("Checkout changed during preview. Retry after saving edits.")
             if ref != old:
                 git(root, "merge", "--ff-only", ref)
-        for stage, target, before in changes:
-            install(stage, target, before)
+        for stage, target, state in changes:
+            install(stage, target, state)
         print(f"Updated {len(changes)} skill(s).")
 
 
@@ -246,8 +314,12 @@ if __name__ == "__main__":
     parser.add_argument("--expect", help="Stop before writing if the preview ID changed")
     parser.add_argument("--skills-only", action="store_true", help="Use the local library without fetching main")
     parser.add_argument("--dest", type=Path, default=ROOT / ".local/skills", help="Skill installation directory")
+    locks = parser.add_mutually_exclusive_group()
+    locks.add_argument("--save-lock", type=Path, help="Export previewed skills to a new offline lock file")
+    locks.add_argument("--restore-lock", type=Path, help="Recover skills offline without changing the library")
     args = parser.parse_args()
     try:
-        update(ROOT, args.dest.expanduser().resolve(), args.apply, args.skills_only, args.expect)
+        update(ROOT, args.dest.expanduser().resolve(), args.apply, args.skills_only, args.expect,
+               args.save_lock, args.restore_lock)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Update stopped: {error}\n")

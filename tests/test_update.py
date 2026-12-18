@@ -155,3 +155,59 @@ class UpdateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Local changes"):
             self.sync(True, False)
         self.assertEqual((self.root / path).read_text(), "local edit")
+
+    def test_preview_binds_installed_state_and_refreshes_revision(self):
+        self.local.write_text(json.dumps([self.source]))
+
+        def offline(item, checkout, stage):
+            (stage / "SKILL.md").write_text("same")
+            if rev == "B":
+                (stage / "extra.md").write_text("added by B")
+            return rev, set()
+
+        with patch.object(u, "download", offline):
+            rev = "A"
+            self.sync()
+            rev = "C"
+            expected = self.sync(False).split("Preview ID: ")[1].splitlines()[0]
+            rev = "B"
+            self.sync()
+            rev = "C"
+            with self.assertRaisesRegex(ValueError, "Preview changed"):
+                self.sync(expect=expected)
+            self.assertTrue((self.dest / "demo/extra.md").is_file())
+            self.sync()
+            rev = "D"
+            self.sync()
+            self.assertEqual(json.loads((self.dest / "demo" / u.MARKER).read_bytes())["revision"], "D")
+
+
+    def test_offline_lock_restore_and_corruption(self):
+        self.local.write_text(json.dumps([self.source]))
+        lock = self.base / "skills.lock.json"
+
+        def offline(item, checkout, stage):
+            (stage / "SKILL.md").write_text("original")
+            return "first", {"SKILL.md"}
+
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(u, "download", offline):
+            u.update(self.root, self.dest, skills_only=True, save_lock=lock)
+            self.assertFalse(self.dest.exists())
+            with self.assertRaises(FileExistsError):
+                u.update(self.root, self.dest, skills_only=True, save_lock=lock)
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(u, "git", side_effect=AssertionError):
+            self.local.write_text("[]")
+            (self.root / "skills" / u.BUILTIN / "SKILL.md").write_text("new version")
+            self.sync()
+            self.assertEqual(self.installed.read_text(), "new version")
+            self.assertFalse((self.dest / "demo").exists())
+            u.update(self.root, self.dest, apply=True, restore_lock=lock)
+            self.assertEqual((self.dest / "demo/SKILL.md").read_text(), "original")
+            self.assertNotEqual(self.installed.read_text(encoding="utf-8"), "new version")
+            data = json.loads(lock.read_bytes())
+            self.assertTrue(data["skills"]["demo"]["files"]["SKILL.md"].endswith("+x"))
+            data["skills"]["demo"]["content"]["SKILL.md"] = "YWJj"
+            lock.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                u.update(self.root, self.base / "other", apply=True, restore_lock=lock)
+            self.assertFalse((self.base / "other").exists())

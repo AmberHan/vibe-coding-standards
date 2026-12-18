@@ -13,9 +13,9 @@ python tools/update.py
 python tools/update.py --apply --expect "<Preview ID>"
 ```
 
-将 `<Preview ID>` 替换为第一条命令输出的校验值。它涵盖规范库的起止提交、目标目录以及各 Skill 的来源、版本和待安装内容。应用时会重新抓取来源，值有变化就停止。省略 `--expect` 时会直接采用当次取得的版本。该校验值仅用于比对两次结果，来源仍需人工审阅。
+将 `<Preview ID>` 替换为第一条命令输出的校验值。它涵盖规范库的起止提交、目标目录、现有安装文件摘要与版本记录，以及各 Skill 的来源、版本和待安装内容。应用时会重新抓取来源，值有变化就停止。省略 `--expect` 时会直接采用当次取得的版本。该校验值仅用于比对两次结果，来源仍需人工审阅。
 
-Replace `<Preview ID>` with the value printed by the first command. It covers the starting and target library commits, destination and the source, revision and proposed contents of each skill. A mismatch stops the update before installation. Omitting `--expect` accepts the newly fetched versions. Review sources separately.
+Replace `<Preview ID>` with the value printed by the first command. It covers the starting and target library commits, destination, current file digests and installation records, plus the source, revision and proposed contents of each skill. A mismatch stops the update before installation. Omitting `--expect` accepts the newly fetched versions. Review sources separately.
 
 预览会抓取 `origin/main` 和配置的外部来源，显示提交、文件增删与修改，保留工作区和安装目录原样。只允许干净的 `main` 分支快进，遇到未提交改动、本地领先或历史分叉时停止。检查完所有来源和目标后，先更新规范库，再逐个安装 Skill。不会推送、提交或运行下载的 Skill。
 
@@ -29,7 +29,7 @@ This PowerShell 7 example uses the current library files, including uncommitted 
 
 ```powershell
 python tools/update.py --skills-only --dest "$HOME/.codex/skills"
-python tools/update.py --skills-only --dest "$HOME/.codex/skills" --apply
+python tools/update.py --skills-only --dest "$HOME/.codex/skills" --apply --expect "<Preview ID>"
 ```
 
 `--skills-only` 直接使用当前工作区的规范文件，包括尚未提交的改动。配置外部来源时仍需联网。使用 ZIP 下载的规范库也可以这样同步 Skill。
@@ -64,6 +64,22 @@ Each installation has a `.vibe-source.json` with the source, installed revision 
 更新前可备份目标目录。各 Skill 独立替换，写入中断时规范库和前面的 Skill 可能已更新。检查输出和残留的 `.previous-*` 目录，恢复备份或解决问题后重跑。外部版本回退可改选已审阅的旧标签，重新预览并应用。
 
 Back up the destination before updating. A write failure can leave the library and earlier skills updated. Inspect the output and any remaining `.previous-*` directory. Restore a backup or correct the issue and run again. To roll back an external skill, select a reviewed earlier tag, preview and apply.
+
+## 离线锁定与恢复 · Offline locks and recovery
+
+在确认要保留的版本时导出一份预览。用新的文件名，保存在仓库和安装目录之外。下面从当前工作区打包，完整更新时可去掉 `--skills-only`。导出的是待安装组合，若要保留旧组合，请在升级前为旧版本留存锁文件。
+
+Export a preview of the versions you want to keep. Choose a new file outside the checkout and destination. Omit `--skills-only` to capture the incoming library version. Export records the proposed set. Save the old set while it is available.
+
+```sh
+python tools/update.py --skills-only --save-lock ../skills-v1.lock.json
+python tools/update.py --restore-lock ../skills-v1.lock.json --dest .local/recovered
+python tools/update.py --restore-lock ../skills-v1.lock.json --dest .local/recovered --apply --expect "<Preview ID>"
+```
+
+使用第二条命令产生的 ID。锁文件包含来源、版本、文件内容和 SHA-256 摘要，可能包含个人配置来源的文件。请私下保管，仅恢复可信文件。摘要检查内容是否匹配，不能认证发布者。恢复无需联网，不改变规范库分支，也不会清理清单外的目录。需要精确组合时使用全新目录，核对后再切换。原目录恢复沿用手工修改保护。仅版本变化时也会更新安装记录。
+
+Use the ID from the second command. The lock contains sources, revisions, file contents and SHA-256 digests, including personal additions. Keep it private. Restore only trusted files. Digests check consistency without authenticating publishers. Recovery works offline and leaves the library branch and unrelated directories alone. Choose a fresh destination to recreate the exact set and verify before switching. In-place recovery retains edit protection. A revision-only change also refreshes the installation record.
 
 ## GitHub Actions
 
