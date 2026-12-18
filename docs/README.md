@@ -17,6 +17,18 @@ Start with one change you can revert on its own. Fill in four fields in your iss
 
 **Try the review** — A result of 13, 11 passes a count check. Use the [example](../examples/first-change.md) to identify the broken promise and decide whether to merge.
 
+## 如何确定优先级 · Rule levels
+
+| 级别 / Level | 如何执行 / Decision | 筛选练习 / Filter example |
+| --- | --- | --- |
+| 必须 / Required | 未通过或未执行时暂停合并 / Hold the merge on failure or missing evidence | 比对有序 ID，拒绝把 11、13 变成 13、11 / Compare ordered IDs and reject a reversed pair |
+| 推荐 / Recommended | 默认采用，省略时说明理由 / Use by default and explain omissions | 加入降序输入验证用户偏好 / Add descending input to check user preference |
+| 可选 / Optional | 按项目收益选用 / Choose when useful locally | 保存一次演示录像 / Keep a demo recording |
+
+在任务单标明每项验收的级别和负责人。项目已要求的检查仍须执行。用[维护练习](../examples/maintenance.md)演练异常与交接，用[评估记录](../templates/evaluation.md)决定是否长期采用。
+
+Assign a level and owner to each criterion. Keep existing project requirements binding. Try the [maintenance exercises](../examples/maintenance.md) and use the [scorecard](../templates/evaluation.md) to decide on adoption.
+
 ## 按工作阶段选材料 · Choose by task
 
 | 场景 / Situation | 可以直接用的材料 / Resources | 完成标志 / Result |

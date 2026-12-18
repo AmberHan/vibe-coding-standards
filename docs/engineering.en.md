@@ -26,6 +26,16 @@ For behavior changes, include the expected observation, a rollback trigger and r
 
 After an incident, restore service first. Document the timeline, the cause and why the problem escaped detection. Add a regression test or alert for the specific failure. For example, the [filter exercise](../examples/first-change.md) shows why a test should compare the ordered IDs as well as the count.
 
+### Quality thresholds
+
+Record current coverage, warning counts and bundle sizes with units and commands when no threshold exists. Keep the best verified baseline as the next limit. Explain any suppression, skipped test, weaker assertion or relaxed threshold in the diff and get human approval. Replay the original input and a counterexample before accepting an exception.
+
+### Deprecation and migration
+
+Inventory callers including scripts, scheduled jobs and integrations. Announce the replacement, migration procedure and removal date. Distinguish advisory migrations from mandatory deadlines. Run both paths during transition, switch gradually and retain the old path through observation. For schema changes add the new column, dual write, backfill and reconcile before switching reads. Remove obsolete code and columns separately after confirming usage has stopped, testing recovery and running the full suite.
+
+Use the [rule levels](README.md), [parallel handoff and migration cases](../examples/maintenance.md) and [evaluation record](../templates/evaluation.md) when adapting this guidance.
+
 ## Choose an extension
 
 Keep ordinary findings out of the repository. Keep actionable decisions in a project log. Adopt only when a reproducible gain addresses a specific gap, independent user feedback supports the change, and the benefit justifies the ongoing cost. Stars and author claims alone are insufficient. If evidence is missing, state what would justify another review. Prefer improving an existing tool to installing an overlapping bundle.

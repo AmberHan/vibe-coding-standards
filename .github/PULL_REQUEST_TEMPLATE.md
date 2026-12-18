@@ -14,5 +14,6 @@
 - [ ] 仅含可公开的示例和通用约定。 / Examples are public and guidance is reusable.
 - [ ] 已复核相关语言版本、路径和使用说明。 / Checked affected translations, paths and usage.
 - [ ] 已记录文档与脚本检查结果、跳过项和原因。 / Recorded check results and explained skips.
+- [ ] 中英文的参数、输入、预期结果和回退条件一致。单语改动已说明原因。 / Compare flags, inputs, expected results and rollback conditions in both languages. Explain single-language changes.
 
 <!-- 哪种误判需要回退？如何恢复旧规则并重跑示例？ / What would trigger rollback? How would you restore and retest the previous rule? -->

@@ -25,3 +25,5 @@ Define the error and the acceptance criteria before running the trial. A review 
 | 13, 12, 11 | 13, 11 | 通过，保留用户排序 / Accept user order | | |
 
 按场景记录收益、代价和未测项。若两组都正确，需有其他可复现收益才值得引入。 / Document gains, costs and gaps per case. If both groups are correct, look for another reproducible benefit before adopting the skill.
+
+[复制评估记录 / Copy the scorecard](../templates/evaluation.md)

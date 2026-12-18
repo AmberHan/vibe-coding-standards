@@ -23,6 +23,8 @@
 
 ## 并行纪律
 
+并行前运行 `python tools/check_ownership.py examples/ownership.json`。按[分工和交接案例](../examples/maintenance.md)区分共享读取、写入冲突和前后依赖，逐批确认实际改动与预算。
+
 - **一个主 Agent，多个工人**：只有主 Agent 派任务、与人沟通；工人之间不互聊。
 - **文件独占**：计划里写明每个任务拥有的文件，两个 Agent 永不改同一文件；每个工人独立 git worktree + 分支。
 - **任务指向文件不粘贴内容**：任务单五要素——编号、计划段落、拥有的文件与分支、完成标准（通常 verify 全绿）、报告路径。

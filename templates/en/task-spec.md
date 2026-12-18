@@ -17,6 +17,8 @@
 
 ## Acceptance
 
+Assign an owner and [level](../../docs/README.md) to each criterion (required, recommended or optional). Hold the merge if evidence for a required check is missing.
+
 - [ ] Acceptance command, expected result and a counterexample that should fail
 - [ ] Required project commands for lint, type checks, relevant tests and any other mandatory checks
 - [ ] Manual checks, reviewer, rollback triggers and steps
