@@ -1,0 +1,4 @@
+[
+  {"id": "view", "write": ["src/list.py"], "read": ["spec/order.md"]},
+  {"id": "tests", "write": ["tests/test_order.py"], "read": ["spec/order.md"]}
+]
