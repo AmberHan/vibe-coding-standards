@@ -28,7 +28,7 @@ vibe-coding-standards/
 ├── skills/                   可按需加载的维护工作流
 ├── prompts/                  专项复核提示词和统一索引
 ├── examples/                 虚构的变更评审案例
-├── tools/                    文档检查与本地更新
+├── tools/                    提交、文档、分工检查与本地更新
 ├── tests/                    规范库自身的回归测试
 ├── .github/                  自动检查与贡献评审
 └── skills.sources.json       团队共享的外部 Skill 来源
@@ -64,10 +64,11 @@ flowchart LR
 
 | 技术栈 | 识别依据 | 可运行的检查 |
 | --- | --- | --- |
-| Python | pyproject.toml 或 requirements.txt | Ruff、pytest |
+| Python | pyproject.toml、requirements.txt、ruff.toml 或 .ruff.toml | Ruff、pytest |
 | Node.js | package.json 中的 scripts | lint、typecheck 或 type-check、test |
 | Go | go.mod | go vet、go test |
 | Rust | Cargo.toml | cargo test |
+| Java、Android、Flutter | 显式选择 `VERIFY_PROFILE` | 包装脚本测试、Android lint 与单测、Flutter 分析与测试 |
 
 没有任何检查执行时，脚本返回失败。Node.js 项目可用 `VERIFY_NODE_REQUIRED="typecheck test"` 要求两项都存在。未声明时，缺少的类别可能显示 SKIP，仍需对照任务单确认覆盖范围。[配置示例](docs/README.md) · [用户路径验证模板](templates/verify-skill.md)
 
@@ -93,15 +94,15 @@ flowchart LR
 
 ### 08　仓库质量检查
 
-[文档检查器](tools/check_docs.py)核对必备文件、本地引用、简单标题锚点及双语模板。回归测试分别检查[文档](tests/test_docs.py)、[验证脚本](tests/test_verify.py)和[更新工具](tests/test_update.py)。案例结论和语言是否等价仍需人工复核。
+运行 `python tools/check.py` 一次检查提交、已跟踪文件、文档、分工样例、脚本和回归测试。详见[贡献指南](CONTRIBUTING.md)。[文档检查器](tools/check_docs.py)核对必备文件、本地引用、简单标题锚点及双语模板。回归测试分别检查[文档](tests/test_docs.py)、[验证脚本](tests/test_verify.py)和[更新工具](tests/test_update.py)。案例结论和语言是否等价仍需人工复核。
 
 ### 09　持续集成与贡献管理
 
-[GitHub Actions](.github/workflows/check.yml)在推送和 PR 时运行离线检查。手动触发时还会在临时环境试装共享 Skill。[贡献模板](.github/PULL_REQUEST_TEMPLATE.md)要求用同一组正反例解释规则变更，并记录未测项与回退方法。
+[GitHub Actions](.github/workflows/check.yml)在推送和 PR 时在 Windows 和 Linux 上运行检查。手动触发时还会在临时环境试装共享 Skill。[贡献模板](.github/PULL_REQUEST_TEMPLATE.md)要求用同一组正反例解释规则变更，并记录未测项与回退方法。
 
 ### 10　规范库与 Skill 更新
 
-在克隆的仓库根目录使用 Git 和 Python 3.10+。先预览，再用输出的校验值替换第二行的占位符。版本或待安装内容改变时，更新会停止。
+在克隆的仓库根目录使用 Git 和 Python 3.10+。先预览，再用输出的校验值替换第二行的占位符。安装现状、版本或待安装内容改变时，更新会停止。
 
 ```sh
 python tools/update.py
@@ -110,15 +111,15 @@ python tools/update.py --apply --expect "<Preview ID>"
 
 完整更新只快进干净的本地 main 分支。只同步 Skill 时，两条命令都加 `--skills-only`。默认安装到 `.local/skills/`，可用 `--dest` 指定目录。[共享清单](skills.sources.json)默认留空，个人可另建 `skills.local.json`。[更新与恢复指南](docs/update.md)
 
-## 三、现有不足与演进方向
+## 三、按场景深入练习
 
-| 当前边界 | 下一步优先验证 |
+| 目标 | 材料与验收 |
 | --- | --- |
-| 多助手的文件归属和预算主要靠人工执行 | 用文件写入冲突和只读共享两个案例验证分工检查 |
-| 完整案例集中在列表筛选 | 增加遗留系统重构、接口兼容和发布回退练习 |
-| 脚本只覆盖部分技术栈和检查类别 | 比较 Windows 与 Linux 对相同必需项的判断，补充项目级适配示例 |
-| 更新校验值能发现漂移，无法直接恢复旧版本组合 | 验证按提交和内容摘要跨机器复现安装 |
-| 已有评估方法，团队长期数据有限 | 记录首轮通过率、评审时间、返工原因和上线后缺陷 |
+| 明确哪些条件阻止合并 | 按[采用指南](docs/README.md)区分必须、推荐、可选，并指定负责人 |
+| 安排并行任务 | [检查文件分工](tools/check_ownership.py)，放行共享读取，阻止读写和写写冲突 |
+| 练习旧系统维护 | 在[四个练习](examples/maintenance.md)中复核重构、接口兼容、迁移和发布回退 |
+| 恢复已评审的 Skill 组合 | 按[恢复指南](docs/update.md)导出离线锁文件，换新目录复测 |
+| 衡量实际收益 | 用[评估表](templates/evaluation.md)记录首轮通过率、漏报、返工和上线缺陷 |
 
 **第一次使用**　个人开发者可复制[四行任务单](docs/README.md)。团队可先在一个模块试用七步法。接手遗留系统时先记录现有行为，再安排重构。
 

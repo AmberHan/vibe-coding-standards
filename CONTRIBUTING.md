@@ -20,17 +20,27 @@ In the [filter exercise](examples/first-change.md), explain why the previous rul
 
 ## 本地检查 · Local checks
 
-在根目录运行以下离线检查。需要 Git、Python 3.10+、Bash 和 Node.js。更新测试使用临时 Git 仓库。Windows 可在 PowerShell 7 中将 Git 的 `bin` 目录加入当前会话的 PATH，确保能找到 Git Bash。
+从仓库根目录运行，需 Git、Python 3.10+、Bash 和 Node.js。Windows 推荐 PowerShell 7。入口优先选择标准安装目录中的 Git Bash，也可用 `VERIFY_BASH` 指定可执行文件。
 
-Run these offline checks from the root with Git, Python 3.10+, Bash and Node.js. Update tests use temporary Git repositories. On Windows, make Git Bash available on the current PowerShell 7 session’s PATH.
+Run from the root with Git, Python 3.10+, Bash and Node.js. On Windows use PowerShell 7. The entry point finds Git Bash in the standard installation or accepts an executable path in `VERIFY_BASH`.
 
 ```sh
-python tools/check_docs.py
-bash -n templates/verify.sh
-python -m unittest discover -s tests -v
-git diff --cached --check
+python tools/check.py
 ```
 
-[自动检查](.github/workflows/check.yml)检查必备文件、本地链接、常用目录下的行内文件路径、简单标题锚点和脚本语法，并运行回归测试。测试用临时项目和模拟命令验证脚本调度。请人工核对示例结论、外部链接和复杂标题。在 [PR](.github/PULL_REQUEST_TEMPLATE.md) 里记录实际结果、未测项和回退步骤。外部贡献者保留自己的 Git 署名。
+[统一入口](tools/check.py)与 [Windows 和 Linux CI](.github/workflows/check.yml) 共用。依次检查提交、已跟踪的 UTF-8 工作区文件、文档、分工样例、Bash 语法、单元测试、未暂存和已暂存差异的空白错误。文档检查包含未忽略的新文档。新增文件暂存后再跑一次密钥检查。测试使用临时 Git 仓库和模拟命令，不替代使用方的实际构建。
 
-[CI](.github/workflows/check.yml) checks required files, local links, inline paths under common repository directories, simple heading anchors and shell syntax. Regression tests use temporary projects and mock commands to check which tasks run. Review examples, external links and complex headings manually. Record actual results, gaps and rollback in the [PR](.github/PULL_REQUEST_TEMPLATE.md). External contributors use their own Git identities.
+[Local checks](tools/check.py) and [CI](.github/workflows/check.yml) cover commits, tracked UTF-8 working files, documentation, the ownership example, Bash syntax, tests and whitespace in unstaged and staged changes. Documentation checks include new, non-ignored pages. Repeat the secret scan after staging new files. Tests use temporary Git repositories and command doubles. Run real builds in consuming projects.
+
+### 提交范围与署名 · Range and attribution
+
+- 默认检查 HEAD。用 `python tools/check.py --since <SHA>` 逐条检查基线之后的提交。合并提交与第一父提交比较。新分支 CI 从默认分支的共同祖先开始，无比较分支的全零基线检查完整历史。无法解析的显式基线报错。
+- [提交检查器](tools/check_commits.py)对已登记维护邮箱核对署名，维护提交用 `han`，保留已有账户的历史署名兼容。外部贡献者保留自己的 Git 署名。纯维护范围可加 `--maintenance`。所有提交都检查自动署名与新增行中的密钥模式。姓名和邮箱仅作格式检查，不能验证身份。
+- Default checks cover HEAD. Use `python tools/check.py --since <SHA>` for each subsequent commit. Merges use the first parent. New branch CI uses the common ancestor with the default branch. A zero base without a comparison branch scans all history. Invalid explicit bases fail.
+- The [commit checker](tools/check_commits.py) checks known maintenance addresses against `han` and the existing account alias. External contributors keep their identities. Use `--maintenance` for maintenance-only ranges. Attribution and added-line secret checks apply to everyone. Names and emails do not authenticate authors.
+
+### 人工复核 · Human review
+
+在 [PR](.github/PULL_REQUEST_TEMPLATE.md) 里对照中英文的参数、正反例、预期结论和回退条件，注明单语变更原因。人工核对外部链接、复杂 Markdown、跳过项与真实环境结果。提交检查仅匹配已知模式，不能证明不存在密钥。
+
+Use the [PR checklist](.github/PULL_REQUEST_TEMPLATE.md) to compare flags, both cases, decisions and recovery across languages. Explain single-language changes. Verify external links, complex Markdown, skipped checks and environment-specific results. Pattern matching cannot establish that a repository contains no secrets.

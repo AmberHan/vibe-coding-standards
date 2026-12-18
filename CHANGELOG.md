@@ -4,7 +4,18 @@
 
 ## 2026-12-18
 
-### 质量门棘轮与废弃迁移
+### 本地检查与维护演练 · Checks and maintenance exercises
+
+- [统一检查](CONTRIBUTING.md)接入 Windows 和 Linux。按提交检查新增行，区分维护与外部署名，支持中文路径、带标题的链接和引用式链接。文档检查遵循 Git 忽略规则。
+- [验证模板](docs/README.md)识别独立 Ruff 配置与显式包管理器，可选 Java、Android、Flutter 检查。[更新工具](docs/update.md)将现有安装状态纳入预览，刷新版本记录，支持离线锁定与恢复。旧预览须重新生成。
+- 新增规则分级、[维护与分工练习](examples/maintenance.md)、[评估表](templates/evaluation.md)和双语评审项。
+- [Unified checks](CONTRIBUTING.md) run on Windows and Linux. They inspect each commit, distinguish maintenance authors from contributors and handle Unicode paths, titled links and reference links. Documentation checks respect Git ignore rules.
+- The [verification template](docs/README.md) recognizes standalone Ruff settings, explicit package managers and optional Java, Android and Flutter checks. The [updater](docs/update.md) binds previews to installed state, refreshes revisions and supports offline locks. Regenerate old previews.
+- Added rule levels, [maintenance and ownership exercises](examples/maintenance.md), a [scorecard](templates/evaluation.md) and a bilingual review checklist.
+
+### 质量门棘轮与废弃迁移 · Quality thresholds and migration
+
+- The English engineering guide now covers baseline thresholds, approved exceptions, staged migration and removal of obsolete code.
 
 - 维护规范新增质量门棘轮（只许收紧、放松须说明并经批准、无数字时记基线只许变好）与废弃迁移一节（先建新再迁后删旧、expand/contract、废弃公告、僵尸代码清理）。机制借鉴 Addy Osmani agent-skills（MIT）的 constraint-driven-development 与 deprecation-and-migration，改写为本仓规范。
 

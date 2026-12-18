@@ -4,19 +4,34 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Check commit attribution and secrets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check library and commits
+        shell: bash
         env:
           BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
-        run: python3 tools/check_commits.py --since "$BEFORE"
-      - run: python3 tools/check_docs.py
-      - run: bash -n templates/verify.sh
-      - run: python3 -m unittest discover -s tests -v
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          args=()
+          if [[ -n "$BEFORE" ]]; then args+=(--since "$BEFORE"); fi
+          if [[ "$BEFORE" =~ ^0+$ && "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            args+=(--branch-base "origin/$DEFAULT_BRANCH")
+          fi
+          python tools/check.py "${args[@]}"
       - name: Test skill synchronization on the runner
         if: github.event_name == 'workflow_dispatch'
-        run: python3 tools/update.py --skills-only --apply
+        run: python tools/update.py --skills-only --apply

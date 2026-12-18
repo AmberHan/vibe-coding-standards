@@ -26,7 +26,7 @@ vibe-coding-standards/
 ├── skills/                   Reusable maintenance workflow
 ├── prompts/                  Review prompts and index
 ├── examples/                 Fictional change reviews
-├── tools/                    Documentation checks and local updates
+├── tools/                    Commit, document and ownership checks, local updates
 ├── tests/                    Library regression tests
 ├── .github/                  CI and contribution review
 └── skills.sources.json       Shared external skill sources
@@ -62,10 +62,11 @@ The [Bash template](templates/verify.sh) selects basic checks from project files
 
 | Stack | Detection | Available checks |
 | --- | --- | --- |
-| Python | pyproject.toml or requirements.txt | Ruff, pytest |
+| Python | pyproject.toml, requirements.txt, ruff.toml or .ruff.toml | Ruff, pytest |
 | Node.js | scripts in package.json | lint, typecheck or type-check, test |
 | Go | go.mod | go vet, go test |
 | Rust | Cargo.toml | cargo test |
+| Java, Android, Flutter | Explicit `VERIFY_PROFILE` | Wrapper tests, Android lint and unit tests, Flutter analysis and tests |
 
 The template fails when no checks run. Node.js projects can set `VERIFY_NODE_REQUIRED="typecheck test"` to require both checks. Otherwise missing categories may appear as SKIP. Compare coverage with the specification. [Configuration example](docs/README.md) · [User journey template](templates/verify-skill.md)
 
@@ -91,15 +92,15 @@ The [full exercise](examples/first-change.md) also covers switching the filter o
 
 ### 08. Library checks
 
-The [documentation checker](tools/check_docs.py) checks required files, local references, simple heading anchors and paired templates. Regression tests cover [documentation](tests/test_docs.py), [check selection](tests/test_verify.py) and [updates](tests/test_update.py). Reviewers still check example conclusions and translation accuracy.
+Run `python tools/check.py` to check commits, tracked files, documentation, ownership, syntax and tests. See [Contributing](CONTRIBUTING.md). The [documentation checker](tools/check_docs.py) checks required files, local references, simple heading anchors and paired templates. Regression tests cover [documentation](tests/test_docs.py), [check selection](tests/test_verify.py) and [updates](tests/test_update.py). Reviewers still check example conclusions and translation accuracy.
 
 ### 09. CI and contributions
 
-[GitHub Actions](.github/workflows/check.yml) runs offline checks on pushes and pull requests. Manual runs also try installing the shared list on a temporary runner. The [PR template](.github/PULL_REQUEST_TEMPLATE.md) calls for positive and negative cases, skipped checks and rollback steps.
+[GitHub Actions](.github/workflows/check.yml) runs checks on Windows and Linux for pushes and pull requests. Manual runs also try installing the shared list on a temporary runner. The [PR template](.github/PULL_REQUEST_TEMPLATE.md) calls for positive and negative cases, skipped checks and rollback steps.
 
 ### 10. Library and skill updates
 
-Run these commands from a clone with Git and Python 3.10+. Replace the placeholder with the first command’s preview ID. The second command stops if versions or proposed contents have changed.
+Run these commands from a clone with Git and Python 3.10+. Replace the placeholder with the first command’s preview ID. The second command stops if installed state, versions or proposed contents have changed.
 
 ```sh
 python tools/update.py
@@ -108,15 +109,15 @@ python tools/update.py --apply --expect "<Preview ID>"
 
 Full updates require a clean local main branch that can fast-forward. Add `--skills-only` to both commands to sync skills independently. Use `--dest` to override `.local/skills/`. The [shared list](skills.sources.json) starts empty. Keep personal additions in `skills.local.json`. [Update and recovery guide](docs/update.md)
 
-## 3. Current limits and next steps
+## 3. Practice by goal
 
-| Current limit | Next experiment |
+| Goal | Exercise and acceptance |
 | --- | --- |
-| Teams manually enforce file ownership and budgets | Distinguish conflicting writes from shared read-only dependencies |
-| The main exercise covers list filtering | Add legacy refactoring, API compatibility and release recovery cases |
-| The script covers selected stacks and check categories | Compare required checks on Windows and Linux and document project adaptations |
-| Preview IDs detect drift but cannot restore an earlier combination | Reproduce an installation on another machine using commit IDs and file hashes |
-| Evaluation guidance has limited long-term team data | Track first-pass results, review time, rework and escaped defects |
+| Set merge requirements | Assign required, recommended and optional criteria with owners in the [adoption guide](docs/README.md) |
+| Plan parallel work | [Check ownership](tools/check_ownership.py), allow shared reads and block overlapping writes or reads during edits |
+| Maintain a legacy project | Try [four reviews](examples/maintenance.md) covering refactoring, compatibility, migration and rollback |
+| Recover reviewed skills | Export an offline lock and test recovery in a new directory using the [guide](docs/update.md) |
+| Measure benefits | Record first-pass results, misses, rework and escaped defects on the [scorecard](templates/evaluation.md) |
 
 **First use**　Start with the [four-field issue](docs/README.md). Teams can pilot the workflow in one module. For legacy systems, record current behavior before scheduling a refactor.
 
