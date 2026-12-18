@@ -13,6 +13,8 @@ npm() { mock npm "$@"; }
 pnpm() { mock pnpm "$@"; }
 yarn() { mock yarn "$@"; }
 bun() { mock bun "$@"; }
+bash() { mock bash "$@"; }
+flutter() { mock flutter "$@"; }
 cargo() { mock cargo "$@"; }
 go() { mock go "$@"; }
 ruff() { mock ruff "$@"; }
@@ -22,7 +24,7 @@ fail_on=$1
 
 
 class VerifyTests(unittest.TestCase):
-    def verify(self, manifest, expected, *, fail_on="", files=(), status=0, python=False, required=""):
+    def verify(self, manifest, expected, *, fail_on="", files=(), status=0, python=False, required="", profile=""):
         with tempfile.TemporaryDirectory() as work:
             if manifest is not None:
                 data = manifest if isinstance(manifest, str) else json.dumps(manifest)
@@ -33,9 +35,9 @@ class VerifyTests(unittest.TestCase):
                 Path(work, "pyproject.toml").write_text("[tool.ruff]\n", encoding="utf-8")
                 Path(work, "tests").mkdir()
             result = subprocess.run(
-                ["bash", "-s", "--", fail_on], cwd=work,
+                [os.environ.get("VERIFY_BASH", "bash"), "-s", "--", fail_on], cwd=work,
                 input=STUBS + SCRIPT.read_text(encoding="utf-8"),
-                env={**os.environ, "VERIFY_NODE_REQUIRED": required},
+                env={**os.environ, "VERIFY_NODE_REQUIRED": required, "VERIFY_PROFILE": profile},
                 capture_output=True, encoding="utf-8", timeout=15,
             )
         calls = [line[5:] for line in result.stdout.splitlines() if line.startswith("CALL ")]
@@ -86,3 +88,19 @@ class VerifyTests(unittest.TestCase):
                               ("bun.lock", "bun"), ("bun.lockb", "bun")]:
             with self.subTest(lock=lock):
                 self.verify({"scripts": {"test": "ok"}}, [manager + " run test"], files=[lock])
+
+    def test_declared_manager_and_ruff_config(self):
+        pkg = {"packageManager": "pnpm@9.0.0", "scripts": {"test": "ok"}}
+        self.verify(pkg, ["pnpm run test"], files=["yarn.lock"])
+        self.verify(dict(pkg, packageManager="unknown@1"), [], status=1)
+        for config in ("ruff.toml", ".ruff.toml"):
+            self.verify(None, ["ruff check ."], files=[config])
+
+    def test_opt_in_profiles(self):
+        self.verify(None, ["bash ./gradlew test"], files=["gradlew"], profile="java")
+        self.verify(None, ["bash ./mvnw test"], files=["mvnw"], profile="java")
+        self.verify(None, ["bash ./gradlew lintDebug testDebugUnitTest"], profile="android")
+        self.verify(None, ["flutter analyze", "flutter test"], profile="flutter",
+                    fail_on="flutter analyze", status=1)
+        for profile in ("java", "unknown"):
+            self.verify(None, ["cargo test -q"], files=["Cargo.toml"], profile=profile, status=1)

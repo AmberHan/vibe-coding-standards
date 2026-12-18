@@ -16,10 +16,10 @@ run() {
 }
 
 # Python
-if [ -f pyproject.toml ] || [ -f requirements.txt ]; then
+if [ -f pyproject.toml ] || [ -f requirements.txt ] || [ -f ruff.toml ] || [ -f .ruff.toml ]; then
   py=""
   [ -f uv.lock ] && py="uv run"
-  if grep -qs 'ruff' pyproject.toml; then
+  if [ -f ruff.toml ] || [ -f .ruff.toml ] || grep -qs 'ruff' pyproject.toml; then
     if [ -n "$py" ] || command -v ruff >/dev/null; then
       run $py ruff check .
     else
@@ -44,11 +44,18 @@ if [ -f package.json ]; then
 
   # Read names only. The package manager runs the configured commands.
   runtime=node
-  if [ "$pm" = bun ] && ! command -v node >/dev/null; then runtime=bun; fi
+  if ! command -v node >/dev/null && command -v bun >/dev/null; then runtime=bun; fi
   if checks=$("$runtime" -e '
     const pkg = JSON.parse(require("fs").readFileSync("package.json", "utf8"));
     const isMap = value => value && typeof value === "object" && !Array.isArray(value);
     if (!isMap(pkg)) throw Error("Invalid package.json");
+    let manager = process.argv[1];
+    if ("packageManager" in pkg) {
+      const value = pkg.packageManager;
+      const match = typeof value === "string" && /^(npm|pnpm|yarn|bun)(?:@[^\s]+)?$/.exec(value);
+      if (!match) throw Error("Unsupported packageManager");
+      manager = match[1];
+    }
     const { scripts = {} } = pkg;
     if (!isMap(scripts)) throw Error("Invalid scripts field");
     const names = ["lint", "typecheck", "type-check", "test"];
@@ -67,9 +74,10 @@ if [ -f package.json ]; then
       if (typeof scripts[name] !== "string" || !scripts[name].trim())
         throw Error("Invalid script: " + name);
     }
-    process.stdout.write(selected.join(" "));
-  '); then
-    for check in $checks; do run "$pm" run "$check"; done
+    process.stdout.write([manager, ...selected].join(" "));
+  ' "$pm"); then
+    read -r -a tasks <<< "$checks"
+    for check in "${tasks[@]:1}"; do run "${tasks[0]}" run "$check"; done
   else
     echo "FAIL reading package.json scripts" >&2
     fail=1
@@ -79,6 +87,18 @@ fi
 # Go / Rust
 [ -f go.mod ] && { run go vet ./...; run go test ./...; }
 [ -f Cargo.toml ] && run cargo test -q
+
+# Opt in to project-specific wrappers and mobile SDKs.
+case "${VERIFY_PROFILE:-}" in
+  "") ;;
+  java)
+    if [ -f gradlew ]; then run bash ./gradlew test
+    elif [ -f mvnw ]; then run bash ./mvnw test
+    else echo "FAIL java requires gradlew or mvnw" >&2; fail=1; fi ;;
+  android) run bash ./gradlew lintDebug testDebugUnitTest ;;
+  flutter) run flutter analyze; run flutter test ;;
+  *) echo "FAIL unknown VERIFY_PROFILE" >&2; fail=1 ;;
+esac
 
 if [ "$ran" = 0 ]; then
   echo "verify.sh: 未检测到任何检查，请按项目实际情况编辑 scripts/verify.sh" >&2

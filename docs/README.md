@@ -55,6 +55,28 @@ Set `VERIFY_NODE_REQUIRED` to a space-separated list drawn from `lint`, `typeche
 
 Compare the output with the task specification. Run and record missing required checks separately, including builds or integration tests where applicable. Hold the merge if any required check failed or did not run.
 
+### 项目适配 · Project options
+
+独立的 `ruff.toml` 或 `.ruff.toml` 也会触发 Ruff 检测。本机未安装且未使用 uv 时会标记跳过。Node 优先读取 `packageManager` 中的 npm、pnpm、yarn 或 bun，未知值报错。未声明时按 pnpm、Yarn、Bun 锁文件顺序选择，最后默认 npm。版本号不负责安装或切换运行时。
+
+A separate `ruff.toml` or `.ruff.toml` triggers Ruff detection. Without uv, a missing Ruff executable is skipped. A declared `packageManager` selects npm, pnpm, yarn or bun. Unsupported values fail. Otherwise lock files select pnpm, Yarn or Bun in that order, falling back to npm. Provision the requested version separately.
+
+从可信项目根目录按需选择一行。附加检查与自动检测的检查一起运行。先确认项目的包装脚本、SDK、变体名和任务名，必要时按项目调整。
+
+Choose one extra profile from a trusted project root. Automatic checks still run. Verify wrapper scripts, SDKs, variant and task names locally before use.
+
+```bash
+VERIFY_PROFILE=java bash templates/verify.sh
+VERIFY_PROFILE=android bash templates/verify.sh
+VERIFY_PROFILE=flutter bash templates/verify.sh
+```
+
+| 配置 / Profile | 命令 / Commands | 复核 / Review |
+| --- | --- | --- |
+| java | `bash ./gradlew test` 或 / or `bash ./mvnw test` | 优先 Gradle，缺少两者时报错 / Gradle first, fail if neither exists |
+| android | `bash ./gradlew lintDebug testDebugUnitTest` | 另测设备交互 / Test device flows separately |
+| flutter | `flutter analyze` 和 / and `flutter test` | 另测平台集成 / Verify platform integration separately |
+
 ## 反馈与改进 · Feedback
 
 如果一条规则漏掉了实际问题，或把合理改动判成错误，请在[本仓提交反馈](https://github.com/AmberHan/vibe-coding-standards/issues)。附上模板路径和一个虚构示例，说明你期望的结果和实际结果。[贡献指南](../CONTRIBUTING.md)列出了提交前的检查步骤。
