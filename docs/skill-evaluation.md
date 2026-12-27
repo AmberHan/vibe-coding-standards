@@ -27,3 +27,12 @@ Define the error and the acceptance criteria before running the trial. A review 
 按场景记录收益、代价和未测项。若两组都正确，需有其他可复现收益才值得引入。 / Document gains, costs and gaps per case. If both groups are correct, look for another reproducible benefit before adopting the skill.
 
 [复制评估记录 / Copy the scorecard](../templates/evaluation.md)
+
+### 先教会启动，再谈验证
+
+测试通过不等于应用能启动。项目启动方式不标准（要 token、要先起数据库、命令特殊）时，
+安排一次一次性学习会话：让 Agent 自己摸索启动和冒烟测试的方法，并把学到的写成 Skill。
+提交 Skill 前人工读一遍——团队和云端实例都会运行它。
+
+摸索过程本身常有意外收获：Agent 反复尝试时可能撞出没人问过的崩溃路径，
+要求它把这类发现一并写进 Skill 的注意事项。
